@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Crew Route</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Crew Route"><meta name="theme-color" content="#1d6b4f">
+<meta name="claude:search" content="A crew route sheet for a property service company. It lists each Monday's due properties split across trucks, with Maps links, a Done button that time-stamps each stop, and a shared log of completed visits.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1c1a;--mut:#6b6b66;--card:#fff;--line:#e2e2da;--ac:#1d6b4f;--ok:#e6f2ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141413;--fg:#ecece6;--mut:#9a9a92;--card:#1e1e1c;--line:#32322f;--ac:#4fb68a;--ok:#1b2b24;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141413;--fg:#ecece6;--mut:#9a9a92;--card:#1e1e1c;--line:#32322f;--ac:#4fb68a;--ok:#1b2b24;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,Helvetica,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:4px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+select,input,button,a.b{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none}
+button.p,a.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tabs button{flex:1}.tabs button.on{background:var(--ac);color:#fff}
+.sum{color:var(--mut);margin:6px 0 10px;font-size:14px}
+.row{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.row.d{background:var(--ok)}.row .t{flex:1;min-width:0}.row .s{color:var(--mut);font-size:13px}
+.row button{min-width:64px}
+</style></head><body><main>
+<h1>🚛 Crew Route Sheet</h1>
+<div class="bar"><input type="date" id="dt" aria-label="Monday"><select id="n" aria-label="Trucks"></select><select id="v" aria-label="View"></select></div>
+<div class="bar tabs"><button data-t="r" class="on">Route</button><button data-t="l">Shared log</button></div>
+<div class="sum" id="sum"></div><div id="go"></div><div id="list"></div>
+</main>
+<script>
+const D=[["540 E Co Rd 89, Fremont, OH 43420","w",60,"Fremont","Hampton Inn & Suites Fremont"],["1501 Hospitality Ct, Fremont, OH 43420","w",60,"Fremont","Holiday Inn Express & Suites North Fremont by IHG"],["3428 OHio 53 Fremont OHio","w",30,"Fremont","hy miler 53/pike"],["801 W State St Fremont OHio","w",30,"Fremont","hy miler state st fremont"],["2357 Sean Dr, Fremont, OH 43420","w",30,"Fremont","Fremont Animal hospital"],["1000 North St, Fremont, OH 43420","w",90,"Fremont","YMCA of Sandusky County"],["1501 W State St, Fremont, OH 43420","w",60,"Fremont","First Choice Packaging"],["235 Norwest Dr, Clyde, OH 43410","w",60,"Clyde","ohio logistics (Findlay's Tall Timbers)"],["247 Norwest Dr, clyde, Oh 43410","w",60,"Clyde","Ohio logistics"],["400 north buckeye street, Bellevue, ohio","w",60,"Bellevue","ohio logisitcs bellview"],["3180 Port Clinton Rd, Fremont, OH 43420","w",15,"Fremont","patel house femont"],["2138 N State Route 53, Fremont, 43420","w",30,"Fremont","Tsunami car wash"],["4 E League ST, Norwalk, 44857","w",60,"Norwalk","Wallgreens Norwalk"],["201 W Main ST, Bellevue, 44811","w",60,"Bellevue","CVS Bellevue"],["5802 Taylor RD, Sandusky, 44870","w",15,"Sandusky","At&t Sandusky"],["108 Depot ST, Castalia, 44824","w",15,"Castalia","At&t Castalia"],["100 N West St Norwalk, OH","w",30,"Norwalk","Samantha willhouse"],["5110 County Road 247, Vickery, 43464","w",30,"Vickery","USPS vickery"],["3 Blossom Dr, Norwalk, OH 44857","w",90,"Norwalk","eastwood park condos"],["347 Milan Ave, Norwalk, OH","w",30,"Norwalk","Arby's Norwalk"],["12614 Us Highway 250 N Milan Ohio","w",60,"Milan","UPS MILAN"],["4 cortland st Norwalk ohio","w",15,"Norwalk","Thomas Christal"],["140 west Main Street Norwalk Ohio","w",30,"Norwalk","Thomas Christal"],["5500 Milan Rd Ste 200, Sandusky, OH","w",120,"Sandusky","Walmart Sandusky"],["1 old Village, Norwalk, Ohio","w",90,"Norwalk","Old Village Apartments"]],LON={"Northwood":-83.49,"Oregon":-83.43,"Port Clinton":-82.94,"Attica":-82.88,"Wakeman":-82.39,"Plymouth":-82.67,"Monroeville":-82.7,"New Washington":-82.86,"Republic":-83.02,"Greenwich":-82.52,"Castalia":-82.81,"Lakeside":-82.75,"Elmore":-83.29,"Lindsey":-83.18,"Woodville":-83.36,"Vickery":-83.0,"Burgoon":-83.18,"Rossford":-83.56,"Millbury":-83.43,"Sylvania":-83.71,"Genoa":-83.36,"Gibsonburg":-83.32,"Toledo":-83.56,"Maumee":-83.65,"Holland":-83.71,"Perrysburg":-83.63,"Oak Harbor":-83.15,"Fremont":-83.12,"Clyde":-82.97,"Bellevue":-82.84,"Sandusky":-82.71,"Norwalk":-82.61,"Milan":-82.6,"Huron":-82.55,"Berlin Heights":-82.49,"New London":-82.4,"North Fairfield":-82.6,"Other":-82.6},$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let V={},db=null,tab='r',N=2,view=0,day=new Date();
+{const g=day.getDay();day.setDate(day.getDate()+(g==0?1:g==6?2:1-g))}
+try{view=+localStorage.getItem('view')||0}catch(e){}
+const LS='crew_biz',sv=()=>{try{localStorage.setItem(LS,JSON.stringify(V))}catch(e){}};try{V=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function due(f,d){const n=d.getDate(),w=Math.ceil(n/7),L=n+7>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+return f=='w'||(f=='a'&&(w==1||w==3))||(f=='b'&&(w==2||L))||(f[0]=='m'&&(+f[1]==w||(w==5&&f[1]=='4')))||(f=='t'&&w<4)}
+function plan(){const r=D.map((x,i)=>({i,a:x[0],f:x[1],m:x[2],t:x[3],n:x[4]})).filter(x=>due(x.f,day));
+r.sort((x,y)=>(LON[x.t]-LON[y.t])||x.t.localeCompare(y.t)||x.a.localeCompare(y.a));
+const tot=r.reduce((s,x)=>s+x.m,0);let c=0;r.forEach(x=>{x.k=Math.min(N,1+Math.floor((c+x.m/2)/(tot/N)));c+=x.m});return r}
+const hm=m=>Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
+const maps=a=>(/iP(hone|ad)|Mac/.test(navigator.userAgent)?'https://maps.apple.com/?daddr=':'https://www.google.com/maps/dir/?api=1&destination=')+encodeURIComponent(a);
+const fmt=t=>new Date(t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function opts(){$('#n').innerHTML=[1,2,3,4].map(k=>`<option value=${k}${k==N?' selected':''}>${k} truck${k>1?'s':''}</option>`).join('');
+$('#v').innerHTML='<option value=0>All trucks</option>'+Array.from({length:N},(_,k)=>`<option value=${k+1}${k+1==view?' selected':''}>Truck ${k+1}</option>`).join('')}
+function render(){const wk=iso(day),rows=plan(),key=r=>wk+'_'+r.i;
+if(tab=='l'){$('#go').innerHTML='<button class="p" id="cp" style="width:100%;margin-bottom:10px">Copy log as text</button>';const e=Object.values(V).sort((a,b)=>b.ts-a.ts);
+const cur=e.filter(x=>x.wk==wk).length;$('#sum').textContent=`${cur} of ${rows.length} done this week · ${e.length} in log`;
+$('#list').innerHTML=e.map(x=>`<div class="row d"><div class="t">${esc(x.a)}<div class="s">${esc(fmt(x.ts))} · Truck ${esc(x.k)}</div></div><button data-u="${esc(x.wk)}_${esc(x.i)}">Undo</button></div>`).join('')||'<div class="sum">Nothing logged yet.</div>';return}
+const sh=rows.filter(r=>!view||r.k==view),dn=sh.filter(r=>V[key(r)]),m=sh.reduce((s,r)=>s+r.m,0);
+$('#sum').textContent=`${sh.length} stops · ${hm(m)} on site · ${dn.length} done`;
+const nx=sh.find(r=>!V[key(r)]);
+$('#go').innerHTML=nx?`<a class="b p" style="display:block;text-align:center;margin-bottom:10px" target="_blank" rel="noopener" href="${maps(nx.a)}">Go to next stop: ${esc(nx.a)}</a>`:(sh.length?'<div class="sum">All stops done 🎉</div>':'');
+$('#list').innerHTML=sh.map(r=>{const v=V[key(r)];return`<div class="row${v?' d':''}"><div class="t">${r.n?`<b>${esc(r.n)}</b><br>`:""}${esc(r.a)}<div class="s">${r.t} · ${r.m} min${view?'':' · Truck '+r.k}${v?' · done '+esc(fmt(v.ts)):''}</div></div>${v?`<button data-u="${key(r)}">Undo</button>`:`<a class="b" target="_blank" rel="noopener" href="${maps(r.a)}">Map</a><button class="p" data-d="${r.i}" data-k="${r.k}">Done</button>`}</div>`}).join('')}
+$('#dt').value=iso(day);opts();render();
+$('#dt').onchange=e=>{const d=new Date(e.target.value+'T12:00');if(!isNaN(d)){const g=d.getDay();d.setDate(d.getDate()+(g==0?1:1-g));day=d;$('#dt').value=iso(d);render()}};
+$('#n').onchange=e=>{N=+e.target.value;if(view>N)view=0;opts();render()};
+$('#v').onchange=e=>{view=+e.target.value;try{localStorage.setItem('view',view)}catch(x){}render()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));render()});
+$('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+try{if(b.dataset.d){const i=+b.dataset.d,wk=iso(day),id=wk+'_'+i,o={wk,i,a:(D[i][4]||D[i][0]),k:+b.dataset.k,ts:Date.now()};if(db)await db.collection('visits').doc(id).set(o);else{V[id]=o;sv();render()}}
+else if(db)await db.collection('visits').doc(b.dataset.u).delete();else{delete V[b.dataset.u];sv();render()}}catch(x){$('#sum').textContent='Could not save that.'}};
+$('#go').onclick=e=>{if(e.target.id=='cp'){const x=Object.values(V).sort((a,b)=>a.ts-b.ts).map(v=>fmt(v.ts)+' | Truck '+v.k+' | '+v.a).join('\n');navigator.clipboard.writeText(x).then(()=>$('#sum').textContent='Log copied',()=>$('#sum').textContent='Copy was blocked here')}};
+(async()=>{try{db=await claude.use('db');if(!db)return;
+db.collection('visits').orderBy('ts','desc').limit(600).onSnapshot(s=>{V={};s.docs.forEach(d=>V[d.id]=d.data());render()},()=>{$('#sum').textContent='Shared log unavailable.'})}catch(e){}})();
+</script></body></html>
